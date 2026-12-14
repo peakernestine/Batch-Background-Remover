@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><title>Batch Studio</title>
+  <link rel="stylesheet" href="style.css" />
+  <body class="Ready">
+    <header>
+      <div class="lights">
+        <img src="assets/traffic.svg" alt="" /><button
+          title="Close"
+          data-act="destroy"
+        ></button
+        ><button title="Minimize" data-act="minimize"></button
+        ><button title="Full screen" data-act="toggle_fullscreen"></button>
+      </div>
+      <div class="pywebview-drag-region">
+        Batch Studio <code>BiRefNet</code>
+      </div>
+      <small id="runtime"></small>
+    </header>
+    <div class="layout">
+      <aside>
+        <div>
+          <h1>Batch Studio</h1>
+          <p>Local AI background removal · BiRefNet</p>
+        </div>
+        <section>
+          <h4>Folders</h4>
+          <button id="input" data-pick="folder"></button>
+          <button id="output" data-pick="output"></button>
+        </section>
+        <section>
+          <div class="line">
+            <h4>Output settings</h4>
+            <button class="plain" id="defaults">Defaults</button>
+          </div>
+          <fieldset id="settings">
+            <label
+              >Aspect ratio<select id="ratio">
+                <option value="1:1">1:1&nbsp; · &nbsp;Square</option>
+                <option value="4:5">4:5&nbsp; · &nbsp;Portrait</option>
+                <option value="3:4">3:4&nbsp; · &nbsp;Portrait</option>
+                <option value="9:16">9:16&nbsp; · &nbsp;Story</option>
+                <option value="16:9">16:9&nbsp; · &nbsp;Landscape</option>
+              </select></label
+            >
+            <div class="pair">
+              <label
+                >Width<input
+                  type="number"
+                  required
+                  min="1"
+                  max="12000"
+                  value="2000"
+                  id="width"
+                /><span>px</span></label
+              ><label
+                >Padding per side<input
+                  type="number"
+                  required
+                  value="10"
+                  min="0"
+                  max="49"
+                  id="pad"
+                /><span>%</span></label
+              >
+            </div>
+            <label
+              >Background<select id="bg">
+                <option>Transparent</option>
+                <option>White</option>
+                <option>Black</option>
+              </select></label
+            >
+            <label
+              >Compute<select id="device">
+                <option value="Auto">
+                  Auto&nbsp; · &nbsp;GPU when available
+                </option>
+                <option>CPU</option>
+                <option>CUDA</option>
+                <option value="Lite">CPU · BiRefNet Lite</option>
+              </select></label
+            >
+          </fieldset>
+          <div class="box summary">
+            <i></i>
+            <div id="summary"></div>
+          </div>
+        </section>
+        <footer>
+          <img src="assets/sliders.svg" alt="" /><span id="hint"></span>
+        </footer>
+      </aside>
+      <main>
+        <div class="toolbar">
+          <div class="grow">
+            <div class="line">
+              <h2 id="title">New batch</h2>
+              <b id="badge"></b>
+            </div>
+            <small id="subtitle"></small>
+          </div>
+          <button id="back" hidden class="ghost" data-act="new">
+            New batch</button
+          ><button data-act="open" class="activeOnly" id="open"></button
+          ><button
+            class="activeOnly danger"
+            id="retry"
+            data-act="retry"
+          ></button
+          ><button id="action" class="primary"></button>
+        </div>
+        <div id="error" hidden role="alert">
+          <span class="grow"></span><button data-act="clear">Dismiss</button>
+        </div>
+        <div id="restore" hidden>
+          <img src="assets/history.svg" alt="" />
+          <div class="grow"></div>
+          <button data-act="restore">
+            <img src="assets/muted.svg" alt="" />Resume batch</button
+          ><button class="ghost" data-act="dismiss">Dismiss</button>
+        </div>
+        <div id="drop" class="box">
+          <div class="art">
+            <i><img src="assets/cloud.svg" alt="" /></i>
+          </div>
+          <h1 id="headline">Drop a folder of product images</h1>
+          <div id="description">
+            Batch Studio scans sub-folders, skips images already in the output
+            folder,<br />and keeps going if a file fails.
+          </div>
+          <div class="line">
+            <button data-pick="folder">
+              <img src="assets/choose.svg" alt="" />Choose folder</button
+            ><button data-pick="files" class="ghost">
+              <img src="assets/select.svg" alt="" />Select images
+            </button>
+          </div>
+          <small
+            >Formats &nbsp;<code>JPG · PNG · WEBP · TIFF</code>
+            <span>Output &nbsp;<code>PNG</code></span> Runs &nbsp;<code
+              >Locally after model download</code
+            ></small
+          >
+        </div>
+        <section class="box activeOnly" id="progress">
+          <div class="line">
+            <strong id="pct"></strong><span id="counts"></span
+            ><code id="eta"></code>
+          </div>
+          <div class="track"><i></i><i></i></div>
+          <div id="metrics" class="line"></div>
+        </section>
+        <div id="stats" class="activeOnly"></div>
+        <div class="activeOnly" id="work">
+          <section class="box" id="preview">
+            <div class="line previewbar">
+              <div class="grow">
+                <div id="filename"></div>
+                <code id="dims"></code>
+              </div>
+              <div id="modes">
+                <button class="selected">Split</button
+                ><button>Side by side</button><button>Result</button>
+              </div>
+              <select id="zoom" aria-label="Image zoom">
+                <option>Fit</option>
+                <option>Fill</option>
+                <option>100%</option>
+                <option>200%</option>
+              </select>
+              <button class="plain" id="expand" title="Expand preview">
+                <img src="assets/expand.svg" alt="" />
+              </button>
+            </div>
+            <div id="canvas">
+              <div id="pictures">
+                <img id="after" alt="" /><img id="before" alt="" />
+              </div>
+              <span>Original</span><span id="resultLabel">Result</span>
+              <div id="handle">
+                <i><img src="assets/arrows.svg" alt="" /></i>
+              </div>
+              <input
+                type="range"
+                id="split"
+                min="0"
+                max="100"
+                value="50"
+                aria-label="Image comparison"
+              />
+              <p id="placeholder"></p>
+            </div>
+          </section>
+          <section class="box" id="activity">
+            <div class="activityhead">
+              <div class="line">
+                <h2 class="grow">Activity</h2>
+                <input
+                  type="search"
+                  id="query"
+                  placeholder="Search files"
+                  hidden
+                /><button class="plain" id="search" title="Search files">
+                  <img src="assets/search.svg" alt="" />
+                </button>
+              </div>
+              <div class="line" id="filters"></div>
+            </div>
+            <div id="list"></div>
+            <small id="log"></small>
+          </section>
+        </div>
+      </main>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>
